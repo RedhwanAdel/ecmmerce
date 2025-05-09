@@ -1,60 +1,75 @@
 ﻿using Core.Entites;
-using Infrastructure.Data;
+using Core.Interfaces;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 
 namespace API.Controllers
 {
 	[ApiController]
 	[Route("api/[controller]")]
 
-	public class ProductsController(StoreContext context) : ControllerBase
+	public class ProductsController(IProductRepository productRepository) : ControllerBase
 	{
 		[HttpGet]
-		public async Task<ActionResult<IEnumerable<Product>>> GetPrdoucts()
+		public async Task<ActionResult<IEnumerable<Product>>> GetPrdoucts(string? brand, string? type, string? sort)
 		{
-			return await context.Products.ToListAsync();
+			return Ok(await productRepository.GetProductsAsync(brand, type, sort));
 		}
 
 		[HttpGet("{id:int}")]
 		public async Task<ActionResult<Product>> GetPrdouct(int id)
 		{
-			var product = await context.Products.FindAsync(id);
+			var product = await productRepository.GetProductByIdAsync(id);
 			if (product == null) return NotFound();
 			return product;
 		}
 		[HttpPost]
 		public async Task<ActionResult<Product>> CreatePrdouct(Product product)
 		{
-			await context.Products.AddAsync(product);
-			await context.SaveChangesAsync();
-			return product;
+			productRepository.AddProduct(product);
+			if (await productRepository.SaveChangesAsync())
+				return CreatedAtAction("GetPrdouct", new { Id = product.Id }, product);
+			return BadRequest("cant created");
 		}
+
+		[HttpGet("brands")]
+		public async Task<ActionResult<IReadOnlyList<string>>> GetBrands()
+		{
+			return Ok(await productRepository.GetBrandsAsync());
+		}
+
+		[HttpGet("types")]
+		public async Task<ActionResult<IReadOnlyList<string>>> GetTypes()
+		{
+			return Ok(await productRepository.GetTypesAsync());
+		}
+
 		[HttpPut("{id:int}")]
 		public async Task<ActionResult> UpdatePrdouct(int id, Product product)
 		{
 			if (id != product.Id || !ProductExists(id)) return BadRequest();
 
-			context.Entry(product).State = EntityState.Modified;
+			productRepository.UpdateProduct(product);
 
-			await context.SaveChangesAsync();
-			return NoContent();
+			if (await productRepository.SaveChangesAsync())
+				return NoContent();
+			return BadRequest("cant  update");
 		}
 
 		[HttpDelete("{id:int}")]
 		public async Task<ActionResult> DeletePrdouct(int id)
 		{
 			if (!ProductExists(id)) return BadRequest();
-			var product = await context.Products.FindAsync(id);
+			var product = await productRepository.GetProductByIdAsync(id);
 			if (product == null) return NotFound();
 
-			context.Remove(product);
-			await context.SaveChangesAsync();
-			return NoContent();
+			productRepository.DeleteProduct(product);
+			if (await productRepository.SaveChangesAsync())
+				return NoContent();
+			return BadRequest("cant  delet");
 		}
 		private bool ProductExists(int id)
 		{
-			return context.Products.Any(x => x.Id == id);
+			return productRepository.ProductExists(id);
 		}
 
 	}
