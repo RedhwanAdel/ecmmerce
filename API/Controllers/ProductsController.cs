@@ -1,5 +1,6 @@
 ﻿using Core.Entites;
 using Core.Interfaces;
+using Core.Specifications;
 using Microsoft.AspNetCore.Mvc;
 
 namespace API.Controllers
@@ -7,26 +8,27 @@ namespace API.Controllers
 	[ApiController]
 	[Route("api/[controller]")]
 
-	public class ProductsController(IProductRepository productRepository) : ControllerBase
+	public class ProductsController(IGenericRepository<Product> repo) : ControllerBase
 	{
 		[HttpGet]
 		public async Task<ActionResult<IEnumerable<Product>>> GetPrdoucts(string? brand, string? type, string? sort)
 		{
-			return Ok(await productRepository.GetProductsAsync(brand, type, sort));
+			var spec = new ProductFilterSpecification(brand, type, sort);
+			return Ok(await repo.ListAsync(spec));
 		}
 
 		[HttpGet("{id:int}")]
 		public async Task<ActionResult<Product>> GetPrdouct(int id)
 		{
-			var product = await productRepository.GetProductByIdAsync(id);
+			var product = await repo.GetByIdAsync(id);
 			if (product == null) return NotFound();
 			return product;
 		}
 		[HttpPost]
 		public async Task<ActionResult<Product>> CreatePrdouct(Product product)
 		{
-			productRepository.AddProduct(product);
-			if (await productRepository.SaveChangesAsync())
+			repo.Add(product);
+			if (await repo.SaveAllAsync())
 				return CreatedAtAction("GetPrdouct", new { Id = product.Id }, product);
 			return BadRequest("cant created");
 		}
@@ -34,13 +36,17 @@ namespace API.Controllers
 		[HttpGet("brands")]
 		public async Task<ActionResult<IReadOnlyList<string>>> GetBrands()
 		{
-			return Ok(await productRepository.GetBrandsAsync());
+			var spec = new BrandListSpecification();
+
+			return Ok(await repo.ListAsync(spec));
 		}
 
 		[HttpGet("types")]
 		public async Task<ActionResult<IReadOnlyList<string>>> GetTypes()
 		{
-			return Ok(await productRepository.GetTypesAsync());
+			var spec = new TypeListSpecification();
+
+			return Ok(await repo.ListAsync(spec));
 		}
 
 		[HttpPut("{id:int}")]
@@ -48,9 +54,9 @@ namespace API.Controllers
 		{
 			if (id != product.Id || !ProductExists(id)) return BadRequest();
 
-			productRepository.UpdateProduct(product);
+			repo.Update(product);
 
-			if (await productRepository.SaveChangesAsync())
+			if (await repo.SaveAllAsync())
 				return NoContent();
 			return BadRequest("cant  update");
 		}
@@ -59,17 +65,17 @@ namespace API.Controllers
 		public async Task<ActionResult> DeletePrdouct(int id)
 		{
 			if (!ProductExists(id)) return BadRequest();
-			var product = await productRepository.GetProductByIdAsync(id);
+			var product = await repo.GetByIdAsync(id);
 			if (product == null) return NotFound();
 
-			productRepository.DeleteProduct(product);
-			if (await productRepository.SaveChangesAsync())
+			repo.Remove(product);
+			if (await repo.SaveAllAsync())
 				return NoContent();
 			return BadRequest("cant  delet");
 		}
 		private bool ProductExists(int id)
 		{
-			return productRepository.ProductExists(id);
+			return repo.Exists(id);
 		}
 
 	}
