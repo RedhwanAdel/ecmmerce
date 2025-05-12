@@ -5,16 +5,16 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace API.Controllers
 {
-	[ApiController]
-	[Route("api/[controller]")]
 
-	public class ProductsController(IGenericRepository<Product> repo) : ControllerBase
+
+	public class ProductsController(IGenericRepository<Product> repo) : BaseApiController
 	{
 		[HttpGet]
-		public async Task<ActionResult<IEnumerable<Product>>> GetPrdoucts(string? brand, string? type, string? sort)
+		public async Task<ActionResult<IEnumerable<Product>>> GetPrdoucts([FromQuery] ProductSpecParams specParams)
 		{
-			var spec = new ProductFilterSpecification(brand, type, sort);
-			return Ok(await repo.ListAsync(spec));
+			var spec = new ProductFilterSpecification(specParams);
+
+			return await CreatePagedResult(repo, spec, specParams.PageIndex, specParams.PageSize);
 		}
 
 		[HttpGet("{id:int}")]
