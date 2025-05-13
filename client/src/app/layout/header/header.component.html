@@ -1,4 +1,6 @@
-<header class="border-b p-3 w-full shadow-md">
+<header
+  class="border-b p-3 w-full shadow-md max-h-20 fixed top-0 z-50 bg-white"
+>
   <div
     class="flex flex-col lg:flex-row items-center justify-between gap-4 max-w-screen-2xl mx-auto"
   >
@@ -19,7 +21,7 @@
         >Home</a
       >
       <a routerLink="/shop" routerLinkActive="active">Shop</a>
-      <a>Contact</a>
+      <a routerLink="/test-error" routerLinkActive="active">test error</a>
     </nav>
 
     <!-- أدوات المستخدم -->
@@ -32,3 +34,11 @@
     </div>
   </div>
 </header>
+
+@if(busyService.loading){
+
+<mat-progress-bar
+  mode="indeterminate"
+  class="fixed top-20 z-50"
+></mat-progress-bar>
+}
