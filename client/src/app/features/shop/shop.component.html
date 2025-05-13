@@ -1,3 +1,5 @@
+@if (products) {
+
 <div class="flex flex-col gap-4">
   <!-- رأس الصفحة: التصفية والبحث -->
   <div
@@ -7,7 +9,7 @@
     <mat-paginator
       class="bg-white w-full lg:w-auto"
       (page)="handlePageEvent($event)"
-      [length]="products?.count"
+      [length]="products.count"
       [pageSize]="shopParams.pageSize"
       [showFirstLastButtons]="true"
       [pageSizeOptions]="pageSizeOptions"
@@ -63,7 +65,7 @@
   <div
     class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4"
   >
-    @for (product of products?.data; track product.id) {
+    @for (product of products.data; track product.id) {
     <app-product-item [product]="product" />
     }
   </div>
@@ -85,3 +87,4 @@
     }
   </mat-selection-list>
 </mat-menu>
+}

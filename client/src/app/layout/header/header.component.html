@@ -3,13 +3,23 @@
     class="flex flex-col lg:flex-row items-center justify-between gap-4 max-w-screen-2xl mx-auto"
   >
     <!-- الشعار -->
-    <img src="/images/logo.png" alt="app logo" class="max-h-16" />
+    <img
+      routerLink="/"
+      src="/images/logo.png"
+      alt="app logo"
+      class="max-h-16"
+    />
 
     <!-- روابط التنقل -->
-    <nav class="flex flex-col lg:flex-row gap-3 uppercase text-lg text-center">
-      <a class="hover:underline">Home</a>
-      <a class="hover:underline">Shop</a>
-      <a class="hover:underline">Contact</a>
+    <nav class="flex flex-col lg:flex-row gap-3 uppercase text-2xl text-center">
+      <a
+        routerLink="/"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        >Home</a
+      >
+      <a routerLink="/shop" routerLinkActive="active">Shop</a>
+      <a>Contact</a>
     </nav>
 
     <!-- أدوات المستخدم -->
