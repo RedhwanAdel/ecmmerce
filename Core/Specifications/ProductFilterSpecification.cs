@@ -19,7 +19,7 @@ namespace Core.Specifications
 					AddOrderBy(x => x.Price);
 					break;
 				case "priceDesc":
-					AddOrderBy(x => x.Price);
+					AddOrderByDescending(x => x.Price);
 					break;
 				default:
 					AddOrderBy(x => x.Name);
