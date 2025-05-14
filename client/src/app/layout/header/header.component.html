@@ -26,7 +26,13 @@
 
     <!-- أدوات المستخدم -->
     <div class="flex gap-3 items-center">
-      <a matBadge="5" matBadgeSize="large" class="custom-badge mt-1">
+      <a
+        routerLink="/cart"
+        routerLinkActive="active"
+        matBadge="{{ cartService.itemCoun() }}"
+        matBadgeSize="large"
+        class="custom-badge mt-1"
+      >
         <mat-icon>shopping_cart</mat-icon>
       </a>
       <button mat-stroked-button>login</button>

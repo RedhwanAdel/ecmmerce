@@ -1,10 +1,11 @@
-import { Component, input } from '@angular/core';
+import { Component, inject, input } from '@angular/core';
 import { Product } from '../../../shared/models/Product';
 import { MatCard, MatCardActions, MatCardContent } from '@angular/material/card';
 import { CurrencyPipe } from '@angular/common';
 import { MatButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
+import { CartService } from '../../../core/services/cart.service';
 
 @Component({
   selector: 'app-product-item',
@@ -22,6 +23,7 @@ import { RouterLink } from '@angular/router';
   styleUrl: './product-item.component.scss'
 })
 export class ProductItemComponent {
+  cartService = inject(CartService);
   product = input.required<Product>();
 
 }
