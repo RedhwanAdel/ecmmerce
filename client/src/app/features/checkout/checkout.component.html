@@ -1,13 +1,16 @@
-<div class="flex mt-32 gap-6">
-  <div class="w-3/4">
+<div class="flex flex-col lg:flex-row mt-32 gap-6">
+  <!-- Stepper Section -->
+  <div class="w-full lg:w-3/4">
     <mat-stepper
       (selectionChange)="onStepChange($event)"
       [linear]="true"
       #stepper
       class="bg-white border border-gray-200 shadow-sm"
     >
+      <!-- Step 1: Address -->
       <mat-step label="Address" [completed]="completionStatus().address">
         <div id="address-element"></div>
+
         <div class="flex justify-end mt-1">
           <mat-checkbox
             [checked]="saveAddress"
@@ -16,9 +19,8 @@
             Save as default address
           </mat-checkbox>
         </div>
-        <div class="flex justify-end mt-1"></div>
 
-        <div class="flex justify-between mt-6">
+        <div class="flex justify-between mt-6 flex-wrap gap-2">
           <button class="z-0" routerLink="/shop" mat-stroked-button>
             Continue shopping
           </button>
@@ -32,11 +34,14 @@
           </button>
         </div>
       </mat-step>
+
+      <!-- Step 2: Shipping -->
       <mat-step label="Shipping" [completed]="completionStatus().delivery">
         <app-checkout-delivery
           (deliveryComplete)="handleDeliveryChange($event)"
         ></app-checkout-delivery>
-        <div class="flex justify-between mt-6">
+
+        <div class="flex justify-between mt-6 flex-wrap gap-2">
           <button matStepperPrevious mat-stroked-button>Back</button>
           <button
             [disabled]="!completionStatus().delivery"
@@ -45,11 +50,14 @@
           >
             Next
           </button>
-        </div></mat-step
-      >
+        </div>
+      </mat-step>
+
+      <!-- Step 3: Payment -->
       <mat-step label="Payment" [completed]="completionStatus().card">
         <div id="payment-element"></div>
-        <div class="flex justify-between mt-6">
+
+        <div class="flex justify-between mt-6 flex-wrap gap-2">
           <button matStepperPrevious mat-stroked-button>Back</button>
           <button
             [disabled]="!completionStatus().card"
@@ -60,21 +68,24 @@
           </button>
         </div>
       </mat-step>
+
+      <!-- Step 4: Confirmation -->
       <mat-step label="Confirmation">
         <app-checout-review
           [confirmationToken]="confirmationToken"
         ></app-checout-review>
-        <div class="flex justify-between mt-6">
+
+        <div class="flex justify-between mt-6 flex-wrap gap-2">
           <button matStepperPrevious mat-stroked-button>Back</button>
           <button
             [disabled]="!confirmationToken || loading"
             (click)="confirmPayment(stepper)"
             mat-flat-button
           >
-            @if(loading){
+            @if (loading) {
             <mat-spinner diameter="20"></mat-spinner>
-            }@else {
-            <span> Pay {{ cartService.totals()?.total | currency }} </span>
+            } @else {
+            <span>Pay {{ cartService.totals()?.total | currency }}</span>
             }
           </button>
         </div>
@@ -82,7 +93,8 @@
     </mat-stepper>
   </div>
 
-  <div class="w-1/4">
+  <!-- Order Summary -->
+  <div class="w-full lg:w-1/4">
     <app-order-summary></app-order-summary>
   </div>
 </div>

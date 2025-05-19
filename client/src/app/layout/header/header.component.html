@@ -1,77 +1,172 @@
-<header
-  class="border-b p-3 w-full shadow-md max-h-20 fixed top-0 z-50 bg-white"
->
-  <div
-    class="flex flex-col lg:flex-row items-center justify-between gap-4 max-w-screen-2xl mx-auto"
-  >
-    <!-- الشعار -->
-    <img
-      routerLink="/"
-      src="/images/logo.png"
-      alt="app logo"
-      class="max-h-16"
-    />
+<header class="border-b shadow-md fixed top-0 z-50 w-full bg-white">
+  <!-- Main header container -->
+  <div class="max-w-screen-2xl mx-auto px-4">
+    <div class="flex items-center justify-between h-20">
+      <!-- Logo and hamburger section -->
+      <div class="flex items-center">
+        <!-- Hamburger menu button (visible on mobile) -->
+        <button
+          mat-icon-button
+          class="lg:hidden mr-2"
+          (click)="toggleMobileMenu()"
+          aria-label="Toggle navigation menu"
+        >
+          <mat-icon>{{ isMobileMenuOpen ? "close" : "menu" }}</mat-icon>
+        </button>
 
-    <!-- روابط التنقل -->
-    <nav class="flex flex-col lg:flex-row gap-3 uppercase text-2xl text-center">
-      <a
-        routerLink="/"
-        routerLinkActive="active"
-        [routerLinkActiveOptions]="{ exact: true }"
-        >Home</a
-      >
-      <a routerLink="/shop" routerLinkActive="active">Shop</a>
-      <a routerLink="/test-error" routerLinkActive="active">test error</a>
-    </nav>
+        <!-- Logo -->
+        <img
+          routerLink="/"
+          src="/images/logo.png"
+          alt="app logo"
+          class="max-h-16 cursor-pointer"
+        />
+      </div>
 
-    <!-- أدوات المستخدم -->
-    <div class="flex gap-3 items-center">
-      <a
-        routerLink="/cart"
-        routerLinkActive="active"
-        matBadge="{{ cartService.itemCoun() }}"
-        matBadgeSize="large"
-        class="custom-badge mt-1"
-      >
-        <mat-icon>shopping_cart</mat-icon>
-      </a>
+      <!-- Desktop Navigation (hidden on mobile) -->
+      <nav class="hidden lg:flex items-center gap-6 uppercase text-lg">
+        <a
+          routerLink="/"
+          routerLinkActive="text-primary font-bold"
+          [routerLinkActiveOptions]="{ exact: true }"
+          class="hover:text-primary transition-colors"
+          >Home</a
+        >
+        <a
+          routerLink="/shop"
+          routerLinkActive="text-primary font-bold"
+          class="hover:text-primary transition-colors"
+          >Shop</a
+        >
+        <a
+          routerLink="/test-error"
+          routerLinkActive="text-primary font-bold"
+          class="hover:text-primary transition-colors"
+          >Test Error</a
+        >
+      </nav>
 
-      @if (accountService.currentUser()) {
-      <button mat-button [matMenuTriggerFor]="menu">
-        <mat-icon>arrow_drop_down</mat-icon>
-        <span class="me-1">{{ accountService.currentUser()?.firstName }}</span>
-        <span>{{ accountService.currentUser()?.lastName }}</span>
-      </button>
-      } @else {
-      <button routerLink="/account/login" mat-stroked-button>Login</button>
-      <button routerLink="/account/register" mat-stroked-button>
-        Register
-      </button>
-      }
+      <!-- User Tools -->
+      <div class="flex items-center gap-3">
+        <!-- Cart Icon -->
+        <a
+          routerLink="/cart"
+          routerLinkActive="text-primary"
+          [matBadge]="cartService.itemCoun()"
+          matBadgeSize="small"
+          [matBadgeHidden]="cartService.itemCoun() === 0"
+          class="custom-badge relative"
+        >
+          <mat-icon>shopping_cart</mat-icon>
+        </a>
+
+        <!-- User Menu / Auth Buttons -->
+        @if (accountService.currentUser()) {
+        <button
+          mat-button
+          [matMenuTriggerFor]="menu"
+          class="hidden sm:flex items-center"
+        >
+          <span class="truncate max-w-[100px]">{{
+            accountService.currentUser()?.firstName
+          }}</span>
+          <mat-icon>arrow_drop_down</mat-icon>
+        </button>
+        <!-- Mobile user icon -->
+        <button mat-icon-button [matMenuTriggerFor]="menu" class="sm:hidden">
+          <mat-icon>account_circle</mat-icon>
+        </button>
+        } @else {
+        <button
+          routerLink="/account/login"
+          mat-stroked-button
+          class="hidden sm:inline-block"
+        >
+          Login
+        </button>
+        <button
+          routerLink="/account/register"
+          mat-stroked-button
+          class="hidden sm:inline-block"
+        >
+          Register
+        </button>
+        <!-- Mobile auth icon -->
+        <button
+          mat-icon-button
+          [matMenuTriggerFor]="authMenu"
+          class="sm:hidden"
+        >
+          <mat-icon>account_circle</mat-icon>
+        </button>
+        }
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Menu -->
+    <div
+      class="lg:hidden"
+      [class.hidden]="!isMobileMenuOpen"
+      [@slideInOut]="isMobileMenuOpen ? 'in' : 'out'"
+    >
+      <nav class="py-4 flex flex-col gap-4 uppercase text-lg">
+        <a
+          routerLink="/"
+          routerLinkActive="text-primary font-bold"
+          [routerLinkActiveOptions]="{ exact: true }"
+          (click)="closeMobileMenu()"
+          >Home</a
+        >
+        <a
+          routerLink="/shop"
+          routerLinkActive="text-primary font-bold"
+          (click)="closeMobileMenu()"
+          >Shop</a
+        >
+        <a
+          routerLink="/test-error"
+          routerLinkActive="text-primary font-bold"
+          (click)="closeMobileMenu()"
+          >Test Error</a
+        >
+      </nav>
     </div>
   </div>
+
+  <!-- Loading Progress Bar -->
+  @if(busyService.loading){
+  <mat-progress-bar
+    mode="indeterminate"
+    class="absolute bottom-0"
+  ></mat-progress-bar>
+  }
 </header>
 
-<mat-menu #menu="matMenu" class="px-5">
-  <button mat-menu-item class="px-3" routerLink="/cart">
+<!-- User Menu -->
+<mat-menu #menu="matMenu">
+  <button mat-menu-item routerLink="/cart">
     <mat-icon>shopping_cart</mat-icon>
-    My cart
+    <span>My Cart</span>
   </button>
-  <button mat-menu-item class="px-3" routerLink="/orders">
+  <button mat-menu-item routerLink="/orders">
     <mat-icon>history</mat-icon>
-    My orders
+    <span>My Orders</span>
   </button>
   <mat-divider></mat-divider>
-  <button mat-menu-item class="px-3" (click)="logout()">
+  <button mat-menu-item (click)="logout()">
     <mat-icon>logout</mat-icon>
-    Logout
+    <span>Logout</span>
   </button>
 </mat-menu>
 
-@if(busyService.loading){
-
-<mat-progress-bar
-  mode="indeterminate"
-  class="fixed top-20 z-50"
-></mat-progress-bar>
-}
+<!-- Mobile Auth Menu -->
+<mat-menu #authMenu="matMenu">
+  <button mat-menu-item routerLink="/account/login">
+    <mat-icon>login</mat-icon>
+    <span>Login</span>
+  </button>
+  <button mat-menu-item routerLink="/account/register">
+    <mat-icon>person_add</mat-icon>
+    <span>Register</span>
+  </button>
+</mat-menu>

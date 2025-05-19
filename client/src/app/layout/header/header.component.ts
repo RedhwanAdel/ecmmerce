@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, HostListener, inject, signal } from '@angular/core';
 import { MatIcon } from '@angular/material/icon';
 import { MatButton } from '@angular/material/button';
 import { MatBadge } from '@angular/material/badge';
@@ -34,6 +34,23 @@ export class HeaderComponent {
   cartService = inject(CartService);
   accountService = inject(AccountService);
   private router = inject(Router);
+  isMobileMenuOpen = false;
+
+  @HostListener('window:resize')
+  onResize() {
+    if (window.innerWidth >= 1024 && this.isMobileMenuOpen) {
+      this.closeMobileMenu();
+    }
+  }
+
+  toggleMobileMenu() {
+    this.isMobileMenuOpen = !this.isMobileMenuOpen;
+  }
+
+  closeMobileMenu() {
+    this.isMobileMenuOpen = false;
+  }
+
 
   logout() {
     this.accountService.logout().subscribe({
