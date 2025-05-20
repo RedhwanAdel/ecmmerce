@@ -7,28 +7,28 @@ namespace API.Controllers
 {
 
 
-	public class ProductsController(IGenericRepository<Product> repo) : BaseApiController
+	public class ProductsController(IUnitOfWork unit) : BaseApiController
 	{
 		[HttpGet]
 		public async Task<ActionResult<IEnumerable<Product>>> GetPrdoucts([FromQuery] ProductSpecParams specParams)
 		{
 			var spec = new ProductFilterSpecification(specParams);
 
-			return await CreatePagedResult(repo, spec, specParams.PageIndex, specParams.PageSize);
+			return await CreatePagedResult(unit.Repository<Product>(), spec, specParams.PageIndex, specParams.PageSize);
 		}
 
 		[HttpGet("{id:int}")]
 		public async Task<ActionResult<Product>> GetPrdouct(int id)
 		{
-			var product = await repo.GetByIdAsync(id);
+			var product = await unit.Repository<Product>().GetByIdAsync(id);
 			if (product == null) return NotFound();
 			return product;
 		}
 		[HttpPost]
 		public async Task<ActionResult<Product>> CreatePrdouct(Product product)
 		{
-			repo.Add(product);
-			if (await repo.SaveAllAsync())
+			unit.Repository<Product>().Add(product);
+			if (await unit.Complete())
 				return CreatedAtAction("GetPrdouct", new { Id = product.Id }, product);
 			return BadRequest("cant created");
 		}
@@ -38,7 +38,7 @@ namespace API.Controllers
 		{
 			var spec = new BrandListSpecification();
 
-			return Ok(await repo.ListAsync(spec));
+			return Ok(await unit.Repository<Product>().ListAsync(spec));
 		}
 
 		[HttpGet("types")]
@@ -46,7 +46,7 @@ namespace API.Controllers
 		{
 			var spec = new TypeListSpecification();
 
-			return Ok(await repo.ListAsync(spec));
+			return Ok(await unit.Repository<Product>().ListAsync(spec));
 		}
 
 		[HttpPut("{id:int}")]
@@ -54,9 +54,9 @@ namespace API.Controllers
 		{
 			if (id != product.Id || !ProductExists(id)) return BadRequest();
 
-			repo.Update(product);
+			unit.Repository<Product>().Update(product);
 
-			if (await repo.SaveAllAsync())
+			if (await unit.Complete())
 				return NoContent();
 			return BadRequest("cant  update");
 		}
@@ -65,17 +65,17 @@ namespace API.Controllers
 		public async Task<ActionResult> DeletePrdouct(int id)
 		{
 			if (!ProductExists(id)) return BadRequest();
-			var product = await repo.GetByIdAsync(id);
+			var product = await unit.Repository<Product>().GetByIdAsync(id);
 			if (product == null) return NotFound();
 
-			repo.Remove(product);
-			if (await repo.SaveAllAsync())
+			unit.Repository<Product>().Remove(product);
+			if (await unit.Complete())
 				return NoContent();
 			return BadRequest("cant  delet");
 		}
 		private bool ProductExists(int id)
 		{
-			return repo.Exists(id);
+			return unit.Repository<Product>().Exists(id);
 		}
 
 	}
