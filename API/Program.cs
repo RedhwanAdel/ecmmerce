@@ -1,4 +1,5 @@
 using API.Middleware;
+using API.SignalR;
 using Core.Entites;
 using Core.Interfaces;
 using Infrastructure.Data;
@@ -29,6 +30,7 @@ builder.Services.AddSingleton<IConnectionMultiplexer>(config =>
 	var configuration = ConfigurationOptions.Parse(connString, true);
 	return ConnectionMultiplexer.Connect(configuration);
 });
+builder.Services.AddSignalR();
 builder.Services.AddSingleton<ICartService, CartService>();
 
 builder.Services.AddAuthorization();
@@ -44,6 +46,8 @@ var app = builder.Build();
 app.UseMiddleware<ExceptionMiddleware>();
 app.UseCors(x => x.AllowAnyHeader().AllowAnyMethod().AllowCredentials()
 .WithOrigins("http://localhost:4200", "https://localhost:4200"));
+app.UseAuthentication();
+app.UseAuthorization();
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
@@ -55,6 +59,7 @@ if (app.Environment.IsDevelopment())
 app.MapControllers();
 
 app.MapGroup("api").MapIdentityApi<AppUser>();
+app.MapHub<NotificationHub>("/hub/notifications");
 
 
 

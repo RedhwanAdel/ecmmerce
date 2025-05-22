@@ -8,13 +8,18 @@ namespace Core.Specifications
 		{
 			AddInclude(x => x.OrderItems);
 			AddInclude(x => x.DeliveryMethod);
-			AddOrderByDescending(x => x.OrderDate);
+			AddOrderBy(x => x.OrderDate);
 		}
 		public OrderSpecification(string email, int id) : base(x => x.BuyerEmail == email && x.Id == id)
 		{
+			//we can use the same function with expression as in the above ctor but just for test more way to excute
 			AddInclude("OrderItems");
 			AddInclude("DeliveryMethod");
-			//we can use the same function with expression as in the above ctor but just for test more way to excute
+		}
+		public OrderSpecification(string paymentIntentId, bool isPaymentIntent) : base(x => x.PaymentIntentId == paymentIntentId)
+		{
+			AddInclude(x => x.OrderItems);
+			AddInclude(x => x.DeliveryMethod);
 		}
 	}
 }
