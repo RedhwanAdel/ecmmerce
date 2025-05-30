@@ -4,6 +4,7 @@ using Core.Entites;
 using Core.Interfaces;
 using Infrastructure.Data;
 using Infrastructure.Services;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using StackExchange.Redis;
 
@@ -36,6 +37,7 @@ builder.Services.AddSingleton<ICartService, CartService>();
 builder.Services.AddAuthorization();
 
 builder.Services.AddIdentityApiEndpoints<AppUser>()
+	.AddRoles<IdentityRole>()
 	.AddEntityFrameworkStores<StoreContext>();
 
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
@@ -44,6 +46,7 @@ builder.Services.AddSwaggerGen();
 builder.Services.AddCors();
 var app = builder.Build();
 app.UseMiddleware<ExceptionMiddleware>();
+
 app.UseCors(x => x.AllowAnyHeader().AllowAnyMethod().AllowCredentials()
 .WithOrigins("http://localhost:4200", "https://localhost:4200"));
 app.UseAuthentication();
@@ -68,9 +71,10 @@ try
 	using var scope = app.Services.CreateScope();
 	var services = scope.ServiceProvider;
 	var context = services.GetRequiredService<StoreContext>();
+	var userManager = services.GetRequiredService<UserManager<AppUser>>();
 	await context.Database.MigrateAsync();
 
-	await StoreContextSeed.SeedAsync(context);
+	await StoreContextSeed.SeedAsync(context, userManager);
 }
 catch (Exception ex)
 {

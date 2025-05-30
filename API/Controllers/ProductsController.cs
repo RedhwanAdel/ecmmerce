@@ -1,6 +1,7 @@
 ﻿using Core.Entites;
 using Core.Interfaces;
 using Core.Specifications;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace API.Controllers
@@ -24,6 +25,8 @@ namespace API.Controllers
 			if (product == null) return NotFound();
 			return product;
 		}
+		[Authorize(Roles = "Admin")]
+
 		[HttpPost]
 		public async Task<ActionResult<Product>> CreatePrdouct(Product product)
 		{
@@ -48,6 +51,7 @@ namespace API.Controllers
 
 			return Ok(await unit.Repository<Product>().ListAsync(spec));
 		}
+		[Authorize(Roles = "Admin")]
 
 		[HttpPut("{id:int}")]
 		public async Task<ActionResult> UpdatePrdouct(int id, Product product)
@@ -60,6 +64,8 @@ namespace API.Controllers
 				return NoContent();
 			return BadRequest("cant  update");
 		}
+		[Authorize(Roles = "Admin")]
+
 
 		[HttpDelete("{id:int}")]
 		public async Task<ActionResult> DeletePrdouct(int id)
